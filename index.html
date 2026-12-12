@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packmate — Student Pack Manager</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #202039;
+      background: #f7f8fc;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    .layout { min-height: 100vh; }
+    aside {
+      position: fixed; inset: 0 auto 0 0; width: 225px; padding: 25px 17px;
+      display: flex; flex-direction: column; background: white;
+      border-right: 1px solid #eceef5;
+    }
+    .logo { margin: 0 0 48px 8px; font-size: 21px; font-weight: 850; letter-spacing: -1px; }
+    .logo span { color: #6a5ae8; }
+    .nav-label, .eyebrow { color: #9295a8; font-size: 10px; font-weight: 750; letter-spacing: 1.2px; }
+    .nav-label { margin: 0 10px 12px; }
+    nav { display: grid; gap: 5px; }
+    nav a { padding: 11px; border-radius: 8px; color: #73778d; font-size: 13px; font-weight: 600; }
+    nav a:hover, nav a.active { color: #6252db; background: #f1efff; }
+    .aside-help { margin-top: auto; padding: 15px; border: 1px solid #eeeef5; border-radius: 10px; background: #fbfaff; }
+    .aside-help strong { font-size: 12px; }
+    .aside-help p { color: #85899c; font-size: 11px; line-height: 1.6; }
+    .aside-help a { color: #6252db; font-size: 11px; font-weight: 700; }
+    main { max-width: 1500px; margin-left: 225px; padding: 0 48px 30px; }
+    header { height: 65px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eceef5; }
+    header span { color: #85899c; font-size: 12px; }
+    header a { color: #6252db; font-size: 12px; font-weight: 700; }
+    .hero {
+      min-height: 270px; margin: 24px 0 15px; padding: 35px 40px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      border: 1px solid #eeedf6; border-radius: 14px;
+      background: linear-gradient(110deg, white 50%, #f1efff);
+    }
+    .hero .eyebrow { color: #6a5ae8; }
+    h1 { margin: 13px 0 9px; font-size: clamp(32px, 4vw, 46px); letter-spacing: -2px; line-height: 1.08; }
+    h1 span { color: #6a5ae8; }
+    .hero p { max-width: 440px; color: #777b8f; font-size: 13px; line-height: 1.7; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 14px; border: 0; border-radius: 7px; background: #6a5ae8;
+      color: white; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .button:hover { background: #5545d2; }
+    .hero-art { padding-right: 4%; color: #6a5ae8; font-size: 76px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .stat, .card, .saved-row {
+      border: 1px solid #eceef5; border-radius: 10px; background: white;
+    }
+    .stat { min-height: 86px; padding: 15px 18px; }
+    .stat span { display: block; color: #9295a8; font-size: 9px; font-weight: 750; letter-spacing: 1px; }
+    .stat strong { display: block; margin-top: 6px; font-size: 23px; }
+    section.catalog { margin-top: 35px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; }
+    h2 { margin: 5px 0; font-size: 22px; letter-spacing: -.5px; }
+    .section-heading p { margin: 5px 0 0; color: #85899c; font-size: 12px; }
+    .section-heading > a { color: #6252db; font-size: 11px; font-weight: 700; }
+    .toolbar { display: flex; align-items: center; gap: 12px; margin: 20px 0 13px; }
+    .search {
+      width: 240px; padding: 10px 12px; border: 1px solid #e7e8f0;
+      border-radius: 7px; outline: none; background: white; font-size: 12px;
+    }
+    .search:focus, select:focus { border-color: #9c91f4; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; }
+    .filter {
+      flex: 0 0 auto; padding: 8px 10px; border: 0; border-radius: 6px;
+      background: transparent; color: #777b8f; font-size: 11px; cursor: pointer;
+    }
+    .filter.selected { background: #f0eeff; color: #6252db; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+    .card { min-height: 155px; padding: 14px; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; }
+    .mark {
+      width: 35px; height: 35px; display: grid; place-items: center;
+      border-radius: 9px; background: #efedff; color: #6252db; font-weight: 800;
+    }
+    .tag { padding: 5px 7px; border-radius: 5px; background: #f6f6f9; color: #85899c; font-size: 9px; }
+    .card h3 { margin: 12px 0 5px; font-size: 14px; }
+    .card p { min-height: 31px; margin: 0 0 10px; color: #85899c; font-size: 11px; line-height: 1.5; }
+    .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 9px; border-top: 1px solid #f0f0f5; }
+    .offer { overflow: hidden; color: #6252db; font-size: 10px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .add, .manage {
+      padding: 6px 8px; border: 1px solid #e9e8f1; border-radius: 5px;
+      background: white; color: #65697e; font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .add:hover, .manage:hover { color: #6252db; }
+    .saved { margin-top: 35px; }
+    .saved-list { display: grid; gap: 8px; margin-top: 14px; }
+    .saved-row { display: flex; align-items: center; gap: 11px; padding: 10px 12px; }
+    .saved-row .mark { flex: 0 0 34px; }
+    .saved-info { flex: 1; }
+    .saved-info strong { display: block; font-size: 12px; }
+    .saved-info span, .status { color: #85899c; font-size: 10px; }
+    .status { padding: 5px 8px; border-radius: 20px; background: #f5f5f9; }
+    .status.active { background: #eaf8f1; color: #319c6f; }
+    .status.in-progress { background: #fff5e6; color: #a8731c; }
+    .empty { padding: 20px; border: 1px dashed #dedfea; border-radius: 8px; color: #85899c; font-size: 12px; text-align: center; }
+    footer { display: flex; justify-content: space-between; gap: 12px; padding-top: 20px; margin-top: 28px; border-top: 1px solid #eceef5; color: #9295a8; font-size: 10px; }
+    footer a { color: #6252db; }
+    .overlay {
+      position: fixed; inset: 0; z-index: 3; display: grid; place-items: center;
+      padding: 15px; background: #20203988;
+    }
+    .overlay[hidden] { display: none; }
+    .dialog {
+      position: relative; width: min(440px, 100%); padding: 25px;
+      border: 0; border-radius: 13px; background: white;
+    }
+    .close {
+      position: absolute; top: 12px; right: 12px; border: 0;
+      background: transparent; color: #777b8f; font-size: 22px; cursor: pointer;
+    }
+    .dialog h2 { margin-top: 10px; }
+    .dialog-copy { color: #777b8f; font-size: 12px; line-height: 1.6; }
+    .notice { margin: 16px 0; padding: 11px; border-radius: 7px; background: #f6f4ff; color: #68627f; font-size: 11px; line-height: 1.55; }
+    label { display: block; margin: 15px 0 6px; color: #55596e; font-size: 11px; font-weight: 700; }
+    select { width: 100%; padding: 9px; border: 1px solid #e7e8f0; border-radius: 6px; background: white; font-size: 12px; }
+    .dialog-actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+    .remove { border: 0; background: transparent; color: #a34a4a; font-size: 11px; cursor: pointer; }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 5;
+      padding: 11px 15px; border-radius: 8px; background: #25253b; color: white;
+      font-size: 12px; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 950px) {
+      aside { width: 190px; } main { margin-left: 190px; padding-right: 25px; padding-left: 25px; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      aside { position: sticky; width: 100%; height: auto; padding: 13px 16px; flex-direction: row; align-items: center; justify-content: space-between; }
+      .logo { margin: 0; } .nav-label, .aside-help, nav a:not(.active) { display: none; }
+      main { margin: 0; padding: 0 16px 22px; } header { height: 52px; }
+      .hero { min-height: 230px; padding: 24px; } .hero-art { font-size: 55px; }
+      .stats { gap: 7px; } .stat { padding: 12px 10px; } .stat strong { font-size: 20px; }
+      .toolbar { align-items: stretch; flex-direction: column; } .search { width: 100%; }
+      .filters { padding-bottom: 3px; }
+    }
+    @media (max-width: 440px) {
+      .hero { min-height: 250px; align-items: flex-start; }
+      .hero-art { position: absolute; right: 20px; margin-top: 115px; opacity: .25; }
+      .hero > div:first-child { position: relative; z-index: 1; }
+      .stats { grid-template-columns: 1fr; }
+      .stat { min-height: 65px; } .stat strong { margin-top: 4px; }
+      .grid { grid-template-columns: 1fr; }
+      .section-heading { align-items: flex-start; }
+      .section-heading > a { max-width: 125px; text-align: right; line-height: 1.5; }
+      footer { flex-direction: column; }
+      .saved-row { gap: 7px; padding: 8px; }
+      .status { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="logo">packmate<span>.</span></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav>
+        <a class="active" href="#overview">▦ &nbsp; Overview</a>
+        <a href="#catalog">⌕ &nbsp; Explore benefits</a>
+        <a href="#my-benefits">▤ &nbsp; My benefits</a>
+      </nav>
+      <div class="aside-help">
+        <strong>New to the Pack?</strong>
+        <p>Offers and eligibility are managed by GitHub Education and each provider.</p>
+        <a href="https://education.github.com/pack" target="_blank" rel="noopener noreferrer">Visit GitHub Education ↗</a>
+      </div>
+    </aside>
+
+    <main id="overview">
+      <header>
+        <span>Workspace / Overview</span>
+        <a href="https://education.github.com/pack" target="_blank" rel="noopener noreferrer">Official Student Pack ↗</a>
+      </header>
+
+      <section class="hero">
+        <div>
+          <div class="eyebrow">YOUR STUDENT TOOLKIT</div>
+          <h1>Build more.<br><span>Spend less.</span></h1>
+          <p>Find student developer benefits, follow the official signup, and keep track of your setup in one place.</p>
+          <a class="button" href="#catalog">Explore benefits →</a>
+        </div>
+        <div class="hero-art" aria-hidden="true">⌘ ✦</div>
+      </section>
+
+      <div class="stats" aria-label="Benefit summary">
+        <div class="stat"><span>AVAILABLE TOOLS</span><strong id="available-count">0</strong></div>
+        <div class="stat"><span>IN YOUR LIST</span><strong id="saved-count">0</strong></div>
+        <div class="stat"><span>SET UP</span><strong id="active-count">0</strong></div>
+      </div>
+
+      <section class="catalog" id="catalog">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">YOUR TOOLBOX</div>
+            <h2>Explore benefits</h2>
+            <p>A starter selection of tools for your student projects.</p>
+          </div>
+          <a href="https://education.github.com/pack" target="_blank" rel="noopener noreferrer">Full official Pack ↗</a>
+        </div>
+        <div class="toolbar">
+          <input class="search" id="search" type="search" placeholder="Search tools..." aria-label="Search benefits">
+          <div class="filters" id="filters" aria-label="Filter by category"></div>
+        </div>
+        <div class="grid" id="benefits" aria-live="polite"></div>
+        <div id="no-results" class="empty" hidden>No tools match your search.</div>
+      </section>
+
+      <section class="saved" id="my-benefits">
+        <div class="eyebrow">YOUR SHORTLIST</div>
+        <h2>My benefits</h2>
+        <div class="saved-list" id="saved-list"></div>
+      </section>
+
+      <footer>
+        <span>Personal tracker; not affiliated with GitHub or the listed providers.</span>
+        <a href="https://education.github.com/pack" target="_blank" rel="noopener noreferrer">Offers can change ↗</a>
+      </footer>
+    </main>
+  </div>
+
+  <div class="overlay" id="overlay" hidden>
+    <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <button class="close" id="close" aria-label="Close">×</button>
+      <div class="mark" id="dialog-mark"></div>
+      <div class="eyebrow" style="margin-top:16px">BENEFIT SETUP</div>
+      <h2 id="dialog-title"></h2>
+      <p class="dialog-copy" id="dialog-copy"></p>
+      <div class="notice">Packmate can’t create provider accounts or link them to GitHub for you. Use the provider’s official page, then track your progress here.</div>
+      <label for="status">Your setup status</label>
+      <select id="status">
+        <option value="saved">Saved for later</option>
+        <option value="in-progress">In progress</option>
+        <option value="active">Active</option>
+      </select>
+      <div class="dialog-actions">
+        <button class="remove" id="remove">Remove from list</button>
+        <a class="button" id="provider-link" href="#" target="_blank" rel="noopener noreferrer">Continue to provider ↗</a>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const benefits = [
+      { id: "jetbrains", name: "JetBrains", category: "AI & coding", mark: "JB", offer: "Free student licenses", description: "Professional IDEs for Java, Python, web, and more.", url: "https://www.jetbrains.com/community/education/#students", detail: "Apply for a JetBrains student license using their official education page. JetBrains handles account creation and license activation." },
+      { id: "copilot", name: "GitHub Copilot", category: "AI & coding", mark: "✦", offer: "Student offer", description: "An AI coding assistant to help you write code.", url: "https://education.github.com/pack", detail: "Check GitHub Education for current student eligibility and activation steps." },
+      { id: "github-pro", name: "GitHub Pro", category: "Developer tools", mark: "GH", offer: "Student offer", description: "GitHub features for your projects and collaboration.", url: "https://education.github.com/pack", detail: "Visit GitHub Education and follow its current student verification instructions." },
+      { id: "gitkraken", name: "GitKraken", category: "Developer tools", mark: "GK", offer: "Student access", description: "Visual Git tools for collaboration and version control.", url: "https://www.gitkraken.com/student-resources", detail: "Check GitKraken’s student resources for current eligibility and signup steps." },
+      { id: "digitalocean", name: "DigitalOcean", category: "Cloud & hosting", mark: "DO", offer: "Cloud credit offer", description: "Deploy apps and learn cloud infrastructure hands-on.", url: "https://www.digitalocean.com/github-students", detail: "Check GitHub Education for current DigitalOcean offer details and redemption steps." },
+      { id: "heroku", name: "Heroku", category: "Cloud & hosting", mark: "H", offer: "Student offer", description: "Build and deploy applications in the cloud.", url: "https://www.heroku.com/github-students", detail: "Check Heroku for current student offer terms. Account creation and redemption happen on Heroku." },
+      { id: "mongodb", name: "MongoDB", category: "Data & APIs", mark: "M", offer: "Student resources", description: "Explore a document database for your applications.", url: "https://www.mongodb.com/students", detail: "MongoDB manages its student program. Visit its official page for current benefits." },
+      { id: "sentry", name: "Sentry", category: "Developer tools", mark: "S", offer: "Developer offer", description: "Find and fix errors in your applications.", url: "https://sentry.io/for/education/", detail: "Check Sentry’s official education page for current student offer information." },
+      { id: "namecheap", name: "Namecheap", category: "Cloud & hosting", mark: "N", offer: "Domain offer", description: "Register a domain for your project or portfolio.", url: "https://nc.me/", detail: "Check the current student domain offer, eligibility, and renewal terms on the official page." },
+      { id: "canva", name: "Canva", category: "Design", mark: "C", offer: "Education access", description: "Create graphics, presentations, and prototypes.", url: "https://www.canva.com/education/", detail: "Canva manages its own education access and eligibility. See its official education page." },
+      { id: "notion", name: "Notion", category: "Productivity", mark: "N", offer: "Student plan", description: "Organize notes, project plans, and class work.", url: "https://www.notion.so/product/notion-for-education", detail: "Check Notion’s official education page for current plan eligibility and signup details." }
+    ];
+
+    const categories = ["All tools", ...new Set(benefits.map(item => item.category))];
+    const labels = { saved: "Saved for later", "in-progress": "In progress", active: "Active" };
+    const storageKey = "packmate-benefits-v1";
+    let category = "All tools";
+    let currentId = null;
+    let saved = loadSaved();
+    let toastTimer;
+
+    const $ = selector => document.querySelector(selector);
+    const filters = $("#filters");
+    const benefitGrid = $("#benefits");
+    const savedList = $("#saved-list");
+    const overlay = $("#overlay");
+
+    function loadSaved() {
+      try {
+        const data = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        if (!data || typeof data !== "object" || Array.isArray(data)) return {};
+        return Object.fromEntries(Object.entries(data).filter(([id, status]) =>
+          benefits.some(item => item.id === id) && Object.hasOwn(labels, status)
+        ));
+      } catch {
+        return {};
+      }
+    }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+      } catch {
+        showToast("Couldn’t save changes in this browser.");
+      }
+      render();
+    }
+
+    function renderFilters() {
+      filters.innerHTML = categories.map(item =>
+        `<button class="filter${category === item ? " selected" : ""}" type="button" data-category="${item}" aria-pressed="${category === item}">${item}</button>`
+      ).join("");
+    }
+
+    function renderBenefits() {
+      const query = $("#search").value.trim().toLowerCase();
+      const matches = benefits.filter(item =>
+        (category === "All tools" || item.category === category) &&
+        `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(query)
+      );
+
+      benefitGrid.innerHTML = matches.map(item => `
+        <article class="card">
+          <div class="card-top">
+            <span class="mark" aria-hidden="true">${item.mark}</span>
+            <span class="tag">${item.category}</span>
+          </div>
+          <h3>${item.name}</h3>
+          <p>${item.description}</p>
+          <div class="card-bottom">
+            <span class="offer">${item.offer}</span>
+            <button class="add" type="button" data-open="${item.id}">${saved[item.id] ? "✓ Manage" : "+ Add"}</button>
+          </div>
+        </article>`).join("");
+
+      $("#no-results").hidden = matches.length > 0;
+      benefitGrid.hidden = matches.length === 0;
+    }
+
+    function renderSaved() {
+      const items = benefits.filter(item => saved[item.id]);
+      savedList.innerHTML = items.length ? items.map(item => `
+        <div class="saved-row">
+          <span class="mark" aria-hidden="true">${item.mark}</span>
+          <div class="saved-info"><strong>${item.name}</strong><span>${item.category}</span></div>
+          <span class="status ${saved[item.id]}">${labels[saved[item.id]]}</span>
+          <button class="manage" type="button" data-open="${item.id}">Manage</button>
+        </div>`).join("") : `<div class="empty">No benefits saved yet. Add one from the catalog above.</div>`;
+    }
+
+    function render() {
+      renderFilters();
+      renderBenefits();
+      renderSaved();
+      const entries = Object.values(saved);
+      $("#available-count").textContent = benefits.length;
+      $("#saved-count").textContent = entries.length;
+      $("#active-count").textContent = entries.filter(status => status === "active").length;
+    }
+
+    function openBenefit(id) {
+      const item = benefits.find(benefit => benefit.id === id);
+      if (!item) return;
+      currentId = id;
+      $("#dialog-mark").textContent = item.mark;
+      $("#dialog-title").textContent = `Set up ${item.name}`;
+      $("#dialog-copy").textContent = item.detail;
+      $("#provider-link").href = item.url;
+      $("#status").value = saved[id] || "saved";
+      $("#remove").hidden = !saved[id];
+      overlay.hidden = false;
+      $("#close").focus();
+    }
+
+    function closeDialog() {
+      overlay.hidden = true;
+      currentId = null;
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    filters.addEventListener("click", event => {
+      const button = event.target.closest("[data-category]");
+      if (!button) return;
+      category = button.dataset.category;
+      render();
+    });
+
+    $("#search").addEventListener("input", renderBenefits);
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest("[data-open]");
+      if (button) openBenefit(button.dataset.open);
+    });
+
+    $("#status").addEventListener("change", event => {
+      if (!currentId) return;
+      saved[currentId] = event.target.value;
+      save();
+      $("#remove").hidden = false;
+      showToast("Your benefit list has been updated.");
+    });
+
+    $("#remove").addEventListener("click", () => {
+      if (!currentId) return;
+      delete saved[currentId];
+      save();
+      closeDialog();
+      showToast("Benefit removed from your list.");
+    });
+
+    $("#provider-link").addEventListener("click", () => {
+      if (!currentId || saved[currentId]) return;
+      saved[currentId] = "in-progress";
+      save();
+    });
+
+    $("#close").addEventListener("click", closeDialog);
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) closeDialog();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !overlay.hidden) closeDialog();
+      if (event.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        event.preventDefault();
+        $("#search").focus();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
